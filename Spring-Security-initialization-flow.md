@@ -1,8 +1,14 @@
 # Disclaimer
 
-servlet
-boot 2.7.3
-security 5.7.3
+All examples on this page are relevant for the following dependencies:
+
+- Spring Boot 2.7.3
+- Spring Security 5.7.3
+- Servlet type of application
+
+The correctness of the written is not guaranteed if it applied to dependencies other than those indicated above.
+
+If you find any inaccuracies or have additions, please feel free to contribute.
 
 # Spring Security initialization basics
 
