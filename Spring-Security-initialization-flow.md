@@ -22,38 +22,53 @@ If the application uses **Spring Boot** and the `spring-boot-starter-data-jdbc` 
 - `HttpSecurityConfiguration` - configuration that exposes the HttpSecurity bean
 - `WebSecurityConfiguration` - Uses a `WebSecurity` to create the `FilterChainProxy` that performs the web based security for Spring Security. It then exports the necessary beans. Customizations can be made to `WebSecurity` by exposing a `WebSecurityCustomizer` bean.
 
-FIRST in multiple filter chain
+## Spring security configuration using multiple filter chains
 
-@Bean("prototype") HttpSecurity in HttpSecurityConfiguration -> 
--> create PasswordEncoder ->
--> create DefaultPasswordEncoderAuthenticationManagerBuilder ->
--> AuthenticationManagerBuilder build AuthenticationManager -> 
--> save created AuthenticationManager in AuthenticationConfiguration ->
--> set created AuthenticationManager as parent of DefaultPasswordEncoderAuthenticationManagerBuilder ->
--> create HttpSecurity with set DefaultPasswordEncoderAuthenticationManagerBuilder as Shared Object in AbstractConfiguredSecurityBuilder ->
--> set defaults for HttpSecurity ->
--> setup HttpSecurity in filter chain bean expose -> 
--> build HttpSecurity with set AuthenticationManager as Shared Object [build it from shared AuthenticationManagerBuilder]
+Suppose you have defined two `SecurityFilterChain` beans and one `PasswordEncoder` bean:
+```Java
+@Order(1)
+@Bean
+public SecurityFilterChain firstFilterChain(HttpSecurity http) throws Exception {
+    // some HttpSecurity configuration
+    return http.build();
+}
 
-SECOND and next in multiple filter chain
+@Bean
+public SecurityFilterChain secondFilterChain(HttpSecurity http) throws Exception {
+    // some HttpSecurity configuration
+    return http.build();
+}
 
-@Bean("prototype") HttpSecurity in HttpSecurityConfiguration -> 
--> create PasswordEncoder ->
--> create DefaultPasswordEncoderAuthenticationManagerBuilder ->
--> get already created AuthenticationManager from AuthenticationConfiguration -> 
--> set created AuthenticationManager as parent of DefaultPasswordEncoderAuthenticationManagerBuilder ->
--> create HttpSecurity with set DefaultPasswordEncoderAuthenticationManagerBuilder as Shared Object in AbstractConfiguredSecurityBuilder ->
--> set defaults for HttpSecurity ->
--> setup HttpSecurity in filter chain bean expose -> 
--> build HttpSecurity with set AuthenticationManager as Shared Object [build it from shared AuthenticationManagerBuilder]
+@Bean
+PasswordEncoder passwordEncoder() {
+    return new BCryptPasswordEncoder();
+}
+```
+The order in which these beans are created is determined by the `@Order` annotation. If the annotation is missing, then the bean will be defined last.
 
-Common setup for WebSecurity
+### First `SecurityFilterChain` bean creation
 
-Creating WebSecurity instance in WebSecurityConfiguration#setFilterChainProxySecurityConfigurer ->
--> @Bean Filter with name 'springSecurityFilterChain' ->
--> add all SecurityBuilder<? extends SecurityFilterChain> to WebSecurity (just lambda () -> SecurityFilterChain) ->
--> customize WebSecurity with WebSecurityCustomizer instances (autowired by WebSecurityConfiguration#setWebSecurityCustomizers) ->
--> build WebSecurity with add all SecurityFilterChain [build it from SecurityBuilder<? extends SecurityFilterChain>]
-and creating privilege evaluator entries ->
--> create WebInvocationPrivilegeEvaluator from privilege evaluator entries ->
--> create FilterChainProxy from security filter chains
+Getting the `HttpSecurity` bean from the application context. **Please note that this bean is created each time a new one due to the prototype scope.** During this process, the following happens:
+
+1. Get `PasswordEncoder` from application context
+2. Create `DefaultPasswordEncoderAuthenticationManagerBuilder` that implements `AuthenticationManagerBuilder`
+3. Create and save **GLOBAL** `AuthenticationManager` in `AuthenticationConfiguration#getAuthenticationManager`
+4. Set **GLOBAL** `AuthenticationManager` as parent of `DefaultPasswordEncoderAuthenticationManagerBuilder`
+5. Create `HttpSecurity` with set `DefaultPasswordEncoderAuthenticationManagerBuilder` as Shared Object in `AbstractConfiguredSecurityBuilder`
+6. Apply default configurers to `HttpSecurity`
+7. Configure `SecurityFilterChain` in user Configuration
+8. Build `HttpSecurity` with set **LOCAL** `AuthenticationManager` as Shared Object [built by Shared `DefaultPasswordEncoderAuthenticationManagerBuilder`]
+
+### Second and subsequent `SecurityFilterChain` bean creation
+
+The process almost completely repeats the one for the first `SecurityFilterChain` bean. The only difference is that the **GLOBAL** `AuthenticationManager` already created and received from `AuthenticationConfiguration`.
+
+### Common setup for WebSecurity
+
+Creating `WebSecurity` instance in `WebSecurityConfiguration#setFilterChainProxySecurityConfigurer`. After that, create the Spring Security Filter Chain as `Filter` bean with name *"springSecurityFilterChain"*:
+
+1. Add all `SecurityBuilder<? extends SecurityFilterChain>` (`SecurityFilterChain` builder) to `WebSecurity` (just lambda `() -> securityFilterChain`)
+2. Customize `WebSecurity` with `WebSecurityCustomizer` instances (autowired by `WebSecurityConfiguration#setWebSecurityCustomizers`)
+3. Build `WebSecurity` with add all `SecurityFilterChain`, that builds from `SecurityBuilder<? extends SecurityFilterChain>` and creating privilege evaluator entries
+4. create `WebInvocationPrivilegeEvaluator` from privilege evaluator entries
+5. create `FilterChainProxy` from security filter chains
