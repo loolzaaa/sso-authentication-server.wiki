@@ -9,6 +9,7 @@ To authenticate using this method, it is necessary to send a *POST* request to t
 - `login` - username
 - `password` - RFID key for authentication
 - `from` - Base64 encoded application URL to redirect with JWT token after successful authentication
+- `app` - SSO application name for additional authorization
 
 **Note:** all parameters are mandatory.
 
@@ -37,6 +38,7 @@ To authenticate using this method, it is necessary to send a *POST* request to t
         <input type="hidden" name="login" value="admin">
         <input type="hidden" name="password" value="RFID_KEY">
         <input type="hidden" name="from" value="aHR0cDovL2V4YW1wbGUuY29t">
+        <input type="hidden" name="app" value="example">
         <button type="submit" style="width: 100%; height: 100%;">Enter</button>
     </form>
   </body>
