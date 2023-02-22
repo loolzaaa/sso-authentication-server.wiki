@@ -46,7 +46,7 @@ To authenticate using this method, it is necessary to send a *POST* request to t
 ```
 
 After logging in, you will be redirected to the example.com page with the parameters necessary for further authorization:  
-`http://example.com/?token=eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE2NjM5MTUwMTAsImV4cCI6MTY2MzkxNTA0MCwibG9naW4iOiJhZG1pbiJ9.a-X4gmpQRyv4puEeo6Z0TcFU6JKhrbzWR1TnAkjku2Y&serverTime=1663915010331&_t_rfid`
+`http://example.com?token=eyJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE2NzcwMzc5NTQsImV4cCI6MTY3NzAzODI1NCwibG9naW4iOiJhZG1pbiIsImF1dGhvcml0aWVzIjpbImV4YW1wbGUiLCJST0xFX0FETUlOIiwicHJpdmlsZWdlMSJdfQ.MXd9sIl4O7Mhw-0QkJ1fldz2-pTsPGlYeSOE9Ugk5Pa9dEuGD2oitVaHGy9wXvM0TL9Zuzsr_RwvDrFZMXfoV1AFVSricfDoUwlmLThlUF0huCpUPJAEgkF6TDqPGaeCCUdsuE7X8b3RXzfZFut9Cbyp3_ut8txueZuhVY3rJLlktoKkCqx1_4mXjNNLuB16sb4baall39206Dzlw1peIjq2WIOA4QeLePoCDUFkB2v8upmTIPApczOGyx7KzGLcRjlb2Qibet0RPdiCIA3S522UM6oTZd21j8VE0DK4Lt6fsv9L1y6RUgpiUv2HLtvdNBX_hVAOm17vlRgwu3mk4g&serverTime=1677037954787&_t_rfid`
 
 # Setup
 
