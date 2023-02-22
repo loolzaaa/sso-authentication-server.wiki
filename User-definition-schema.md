@@ -45,7 +45,7 @@ Above is a user configuration with access to three applications: `passport`, `ap
 
 Each application's configuration **MAY** CONTAIN the following server-related settings: `roles`, `privileges`.    
 Additionally, **SSO Server application** **MAY** CONTAIN `credentials_exp` setting.    
-Additionally, whole user configuration **MAY** CONTAIN `temporary` setting.
+Additionally, **SSO Server application** **MAY** CONTAIN `temporary` setting.
 
 The difference between a user's *role* and *privilege* is purely semantic. Both fall into the list of Spring Security *authority*.
 
@@ -110,17 +110,17 @@ Application name for this example: `journal`.
 {
   "passport": {
     "credentials_exp": 2524608000000,
-    "roles": [ "ROLE_USER" ]
+    "roles": [ "ROLE_USER" ],
+    "temporary": {
+      "dateFrom": "2022-10-01",
+      "dateTo": "2023-10-01",
+      "originTabNumber": "john_auditor",
+      "pass": "dsyembkd"
+    }
   },
   "journal": {
     "roles": [ "ROLE_AUDITOR", "ROLE_DEVELOPER" ],
     "privileges": [ "SIGN", "SECRET", "REMOVE" ],
-  },
-  "temporary": {
-    "dateFrom": "2022-10-01",
-    "dateTo": "2023-10-01",
-    "originTabNumber": "john_auditor",
-    "pass": "dsyembkd"
   }
 }
 ```
